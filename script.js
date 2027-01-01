@@ -38,17 +38,21 @@ if (heroImage && heroButton && featuredPhotos.length) {
       }
       const strongestBin = hueBins.indexOf(Math.max(...hueBins));
       let color;
+      let shadowTint = "#302b25";
       if (chromaWeight > 0.7 && hueBins[strongestBin] > 0) {
         const hue = strongestBin * 15 + 7.5;
         color = `hsl(${hue} 48% 35%)`;
+        shadowTint = `hsl(${hue} 18% 22%)`;
       } else {
         const r = Math.round((red / pixelCount) * 255), g = Math.round((green / pixelCount) * 255), b = Math.round((blue / pixelCount) * 255);
         const scale = 0.48 / Math.max(.01, (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
         color = `rgb(${Math.min(255,Math.round(r*scale))} ${Math.min(255,Math.round(g*scale))} ${Math.min(255,Math.round(b*scale))})`;
       }
       document.documentElement.style.setProperty("--hero-accent", color);
+      document.documentElement.style.setProperty("--hero-shadow-tint", shadowTint);
     } catch {
       document.documentElement.style.setProperty("--hero-accent", "#76553b");
+      document.documentElement.style.setProperty("--hero-shadow-tint", "#302b25");
     }
   };
   const showRandomPhoto = (fade = false) => {
@@ -80,6 +84,18 @@ if (heroImage && heroButton && featuredPhotos.length) {
   };
   showRandomPhoto();
   heroButton.addEventListener("click", () => showRandomPhoto(true));
+  const heroFrame = heroButton.querySelector(".hero-frame");
+  heroButton.addEventListener("pointermove", (event) => {
+    const rect = heroFrame.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    heroFrame.style.setProperty("--shadow-x", (x * -12).toFixed(1) + "px");
+    heroFrame.style.setProperty("--shadow-y", (y * -10).toFixed(1) + "px");
+  });
+  heroButton.addEventListener("pointerleave", () => {
+    heroFrame.style.setProperty("--shadow-x", "0px");
+    heroFrame.style.setProperty("--shadow-y", "0px");
+  });
 }
 photoCards.forEach((card) => {
   card.querySelector(".mat").style.setProperty("--mat-size", randomMat(10, 22) + "px");
