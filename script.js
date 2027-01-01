@@ -138,16 +138,66 @@ if (heroImage && heroButton && featuredPhotos.length) {
     heroFrame.style.setProperty("--shadow-y", "0px");
   });
 }
+let activeCard = null;
+let zoomAnimation = null;
+let isClosingLightbox = false;
+const lightboxFrame = document.querySelector(".lightbox-frame");
+const closeLightbox = () => {
+  if (!lightbox?.open) return;
+  isClosingLightbox = true;
+  if (zoomAnimation) {
+    zoomAnimation.onfinish = () => {
+      if (!isClosingLightbox) return;
+      lightbox.close();
+      zoomAnimation.cancel();
+      zoomAnimation = null;
+    };
+    zoomAnimation.reverse();
+  } else {
+    lightbox.close();
+  }
+};
 photoCards.forEach((card) => {
   card.querySelector(".mat").style.setProperty("--mat-size", randomMat(8, 34) + "px");
-  card.addEventListener("click", () => {
-    if (!lightbox || !lightboxImage) return;
+  card.addEventListener("click", async () => {
+    if (!lightbox || !lightboxImage || !lightboxFrame || lightbox.open) return;
+    activeCard = card;
+    isClosingLightbox = false;
     lightboxImage.src = card.dataset.full;
     lightboxImage.alt = card.querySelector("img").alt;
     lightboxImage.style.setProperty("--mat-size", randomMat(16, 38) + "px");
+    if (lightboxImage.decode) await lightboxImage.decode().catch(() => {});
+    if (activeCard !== card) return;
     lightbox.showModal();
+    requestAnimationFrame(() => {
+      const source = card.querySelector(".frame").getBoundingClientRect();
+      const target = lightboxFrame.getBoundingClientRect();
+      const scaleX = source.width / target.width;
+      const scaleY = source.height / target.height;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      zoomAnimation = lightboxFrame.animate([
+        { transform: `translate(${source.left - target.left}px, ${source.top - target.top}px) scale(${scaleX}, ${scaleY})` },
+        { transform: "translate(0, 0) scale(1, 1)" }
+      ], { duration: reduceMotion ? 1 : 540, easing: "cubic-bezier(.2,.72,.18,1)", fill: "both" });
+      zoomAnimation.onfinish = () => {
+        if (!isClosingLightbox && zoomAnimation) {
+          zoomAnimation.cancel();
+          zoomAnimation = null;
+        }
+      };
+    });
   });
 });
+if (lightbox && lightboxImage) {
+  document.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (event) => { if (event.target === lightbox) closeLightbox(); });
+  lightbox.addEventListener("cancel", (event) => { event.preventDefault(); closeLightbox(); });
+  lightbox.addEventListener("close", () => {
+    lightboxImage.removeAttribute("src");
+    activeCard = null;
+    isClosingLightbox = false;
+  });
+}
 if (lightbox && lightboxImage) {
   document.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
   lightbox.addEventListener("click", (event) => { if (event.target === lightbox) lightbox.close(); });
