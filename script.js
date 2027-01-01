@@ -98,7 +98,7 @@ if (heroImage && heroButton && featuredPhotos.length) {
   });
 }
 photoCards.forEach((card) => {
-  card.querySelector(".mat").style.setProperty("--mat-size", randomMat(10, 22) + "px");
+  card.querySelector(".mat").style.setProperty("--mat-size", randomMat(8, 34) + "px");
   card.addEventListener("click", () => {
     if (!lightbox || !lightboxImage) return;
     lightboxImage.src = card.dataset.full;
