@@ -213,3 +213,18 @@ if (lightbox && lightboxImage) {
   lightbox.addEventListener("click", (event) => { if (event.target === lightbox) lightbox.close(); });
   lightbox.addEventListener("close", () => lightboxImage.removeAttribute("src"));
 }
+document.querySelectorAll(".project-visual-link").forEach((link) => {
+  const visual = link.querySelector(".project-visual");
+  if (!visual || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  link.addEventListener("pointermove", (event) => {
+    const rect = visual.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    visual.style.setProperty("--project-shadow-x", (x * -10).toFixed(1) + "px");
+    visual.style.setProperty("--project-shadow-y", (y * -8).toFixed(1) + "px");
+  });
+  link.addEventListener("pointerleave", () => {
+    visual.style.setProperty("--project-shadow-x", "0px");
+    visual.style.setProperty("--project-shadow-y", "0px");
+  });
+});
