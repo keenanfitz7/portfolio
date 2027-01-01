@@ -142,6 +142,17 @@ let activeCard = null;
 let zoomAnimation = null;
 let isClosingLightbox = false;
 const lightboxFrame = document.querySelector(".lightbox-frame");
+const lightboxMat = document.querySelector(".lightbox-mat");
+const fitLightboxImage = () => {
+  if (!lightboxImage?.naturalWidth || !lightboxMat || !lightboxFrame) return;
+  const framePad = parseFloat(getComputedStyle(lightboxFrame).paddingLeft) || 14;
+  const matPad = parseFloat(getComputedStyle(lightboxMat).paddingLeft) || 22;
+  const maxImageWidth = Math.max(120, window.innerWidth * .94 - 2 * (framePad + matPad));
+  const maxImageHeight = Math.max(120, window.innerHeight * .90 - 2 * (framePad + matPad));
+  const scale = Math.min(1, maxImageWidth / lightboxImage.naturalWidth, maxImageHeight / lightboxImage.naturalHeight);
+  lightboxImage.style.width = Math.round(lightboxImage.naturalWidth * scale) + "px";
+  lightboxImage.style.height = Math.round(lightboxImage.naturalHeight * scale) + "px";
+};
 const closeLightbox = () => {
   if (!lightbox?.open) return;
   isClosingLightbox = true;
@@ -165,9 +176,10 @@ photoCards.forEach((card) => {
     isClosingLightbox = false;
     lightboxImage.src = card.dataset.full;
     lightboxImage.alt = card.querySelector("img").alt;
-    lightboxImage.style.setProperty("--mat-size", randomMat(16, 38) + "px");
+    lightboxMat.style.setProperty("--mat-size", randomMat(16, 38) + "px");
     if (lightboxImage.decode) await lightboxImage.decode().catch(() => {});
     if (activeCard !== card) return;
+    fitLightboxImage();
     lightbox.showModal();
     requestAnimationFrame(() => {
       const source = card.querySelector(".frame").getBoundingClientRect();
@@ -184,11 +196,14 @@ photoCards.forEach((card) => {
   });
 });
 if (lightbox && lightboxImage) {
+  window.addEventListener("resize", () => { if (lightbox.open) fitLightboxImage(); });
   document.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
   lightbox.addEventListener("click", (event) => { if (event.target === lightbox) closeLightbox(); });
   lightbox.addEventListener("cancel", (event) => { event.preventDefault(); closeLightbox(); });
   lightbox.addEventListener("close", () => {
     lightboxImage.removeAttribute("src");
+    lightboxImage.style.removeProperty("width");
+    lightboxImage.style.removeProperty("height");
     activeCard = null;
     isClosingLightbox = false;
   });
