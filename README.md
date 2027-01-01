@@ -1,4 +1,4 @@
-# Keenan Fitz — Photography Portfolio
+# Portfolio
 
 A lightweight, responsive portfolio shell with three exhibition galleries: Travel, Portrait, and Food. Gallery cards use temporary placeholders and open a larger preview when clicked.
 
