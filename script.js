@@ -190,7 +190,7 @@ photoCards.forEach((card) => {
       zoomAnimation = lightboxFrame.animate([
         { transform: `translate(${source.left - target.left}px, ${source.top - target.top}px) scale(${scaleX}, ${scaleY})` },
         { transform: "translate(0, 0) scale(1, 1)" }
-      ], { duration: reduceMotion ? 1 : 540, easing: "cubic-bezier(.2,.72,.18,1)", fill: "both" });
+      ], { duration: reduceMotion ? 1 : 300, easing: "cubic-bezier(.2,.72,.18,1)", fill: "both" });
       zoomAnimation.onfinish = null;
     });
   });
