@@ -7,14 +7,76 @@ const featuredPhotos = ["images/Travel/116-KSF05914%20Medium.jpeg","images/Trave
 const randomMat = (min = 14, max = 34) => Math.round(min + Math.random() * (max - min));
 if (heroImage && heroButton && featuredPhotos.length) {
   let currentPhoto = "";
+  let changeToken = 0;
+  const setAccentFromPhoto = (image) => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 56;
+      canvas.height = 56;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const hueBins = new Float32Array(24);
+      let chromaWeight = 0, red = 0, green = 0, blue = 0, pixelCount = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i] / 255, g = pixels[i + 1] / 255, b = pixels[i + 2] / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+        const lightness = (max + min) / 2;
+        let hue = 0;
+        if (delta) {
+          if (max === r) hue = ((g - b) / delta) % 6;
+          else if (max === g) hue = (b - r) / delta + 2;
+          else hue = (r - g) / delta + 4;
+          hue = (hue * 60 + 360) % 360;
+        }
+        const saturation = delta / (1 - Math.abs(2 * lightness - 1) || 1);
+        if (saturation > .16 && lightness > .12 && lightness < .86) {
+          hueBins[Math.floor(hue / 15) % 24] += saturation * (1 - Math.abs(lightness - .48) * .65);
+          chromaWeight += saturation;
+        }
+        red += r; green += g; blue += b; pixelCount++;
+      }
+      const strongestBin = hueBins.indexOf(Math.max(...hueBins));
+      let color;
+      if (chromaWeight > 0.7 && hueBins[strongestBin] > 0) {
+        const hue = strongestBin * 15 + 7.5;
+        color = `hsl(${hue} 48% 35%)`;
+      } else {
+        const r = Math.round((red / pixelCount) * 255), g = Math.round((green / pixelCount) * 255), b = Math.round((blue / pixelCount) * 255);
+        const scale = 0.48 / Math.max(.01, (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
+        color = `rgb(${Math.min(255,Math.round(r*scale))} ${Math.min(255,Math.round(g*scale))} ${Math.min(255,Math.round(b*scale))})`;
+      }
+      document.documentElement.style.setProperty("--hero-accent", color);
+    } catch {
+      document.documentElement.style.setProperty("--hero-accent", "#76553b");
+    }
+  };
   const showRandomPhoto = (fade = false) => {
     const choices = featuredPhotos.filter((src) => src !== currentPhoto);
     const nextPhoto = choices[Math.floor(Math.random() * choices.length)] || featuredPhotos[0];
     currentPhoto = nextPhoto;
-    heroImage.parentElement.style.setProperty("--mat-size", randomMat(16, 38) + "px");
-    if (!fade) { heroImage.src = nextPhoto; return; }
-    heroImage.classList.add("is-fading");
-    window.setTimeout(() => { heroImage.src = nextPhoto; heroImage.classList.remove("is-fading"); }, 180);
+    const token = ++changeToken;
+    const nextImage = new Image();
+    nextImage.onload = () => {
+      if (token !== changeToken) return;
+      heroImage.parentElement.style.setProperty("--mat-size", randomMat(16, 38) + "px");
+      if (!fade) {
+        heroImage.src = nextPhoto;
+        setAccentFromPhoto(nextImage);
+        return;
+      }
+      heroImage.classList.add("is-fading");
+      window.setTimeout(() => {
+        if (token !== changeToken) return;
+        heroImage.src = nextPhoto;
+        setAccentFromPhoto(nextImage);
+        requestAnimationFrame(() => heroImage.classList.remove("is-fading"));
+      }, 180);
+    };
+    nextImage.onerror = () => {
+      if (!currentPhoto) document.documentElement.style.setProperty("--hero-accent", "#76553b");
+    };
+    nextImage.src = nextPhoto;
   };
   showRandomPhoto();
   heroButton.addEventListener("click", () => showRandomPhoto(true));
