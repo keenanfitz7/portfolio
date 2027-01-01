@@ -17,7 +17,7 @@ if (heroImage && heroButton && featuredPhotos.length) {
     const matMaxWidth = window.innerWidth * (mobile ? .94 : .92);
     const maxWidth = Math.min(1600, matMaxWidth - matPadding * 2);
     const maxHeight = window.innerHeight - (mobile ? 240 : 244);
-    const scale = Math.min(maxWidth / source.naturalWidth, maxHeight / source.naturalHeight);
+    const scale = Math.min(maxWidth / source.naturalWidth, maxHeight / source.naturalHeight) * .9;
     heroImage.style.width = Math.round(source.naturalWidth * scale) + "px";
     heroImage.style.height = Math.round(source.naturalHeight * scale) + "px";
   };
