@@ -10,6 +10,17 @@ const locationFromPhoto = (path) => decodeURIComponent(path.split("/").pop()).re
 if (heroImage && heroButton && featuredPhotos.length) {
   let currentPhoto = "";
   let changeToken = 0;
+  const fitHeroImage = (source) => {
+    if (!source.naturalWidth || !source.naturalHeight) return;
+    const mobile = window.innerWidth <= 700;
+    const matPadding = parseFloat(getComputedStyle(heroImage.parentElement).paddingLeft) || 22;
+    const matMaxWidth = window.innerWidth * (mobile ? .94 : .92);
+    const maxWidth = Math.min(1600, matMaxWidth - matPadding * 2);
+    const maxHeight = window.innerHeight - (mobile ? 240 : 244);
+    const scale = Math.min(maxWidth / source.naturalWidth, maxHeight / source.naturalHeight);
+    heroImage.style.width = Math.round(source.naturalWidth * scale) + "px";
+    heroImage.style.height = Math.round(source.naturalHeight * scale) + "px";
+  };
   const setAccentFromPhoto = (image) => {
     try {
       const canvas = document.createElement("canvas");
@@ -67,6 +78,8 @@ if (heroImage && heroButton && featuredPhotos.length) {
       if (token !== changeToken) return;
       heroImage.parentElement.style.setProperty("--mat-size", randomMat(16, 38) + "px");
       if (!fade) {
+        fitHeroImage(nextImage);
+        fitHeroImage(nextImage);
         heroImage.src = nextPhoto;
         if (heroLocation) heroLocation.textContent = locationFromPhoto(nextPhoto);
         setAccentFromPhoto(nextImage);
@@ -87,6 +100,9 @@ if (heroImage && heroButton && featuredPhotos.length) {
     nextImage.src = nextPhoto;
   };
   showRandomPhoto();
+  window.addEventListener("resize", () => {
+    if (heroImage.complete && heroImage.naturalWidth) fitHeroImage(heroImage);
+  });
   heroButton.addEventListener("click", () => showRandomPhoto(true));
   const heroFrame = heroButton.querySelector(".hero-frame");
   heroButton.addEventListener("pointermove", (event) => {
