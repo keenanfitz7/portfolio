@@ -71,7 +71,7 @@ if (heroImage && heroButton && featuredPhotos.length) {
         heroImage.src = nextPhoto;
         setAccentFromPhoto(nextImage);
         requestAnimationFrame(() => heroImage.classList.remove("is-fading"));
-      }, 180);
+      }, 380);
     };
     nextImage.onerror = () => {
       if (!currentPhoto) document.documentElement.style.setProperty("--hero-accent", "#76553b");
